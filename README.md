@@ -136,6 +136,12 @@ SQLite's write-lock behaviour causes contention when multiple pipelines are runn
 
 ---
 
+## Sample app
+
+A minimal Node.js app is included in [`sample-app/`](./sample-app). It listens on port 8080 (the port the pipeline expects) and serves a simple HTML page. To deploy it, push `sample-app/` to a public GitHub repo and paste the URL into the New Deployment form.
+
+---
+
 ## What I'd do with more time
 
 - **Zero-downtime redeploys** — start the new container, wait for the health check, then swap the Caddy route and stop the old container.

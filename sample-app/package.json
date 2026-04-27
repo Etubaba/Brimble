@@ -1,0 +1,9 @@
+{
+  "name": "sample-app",
+  "version": "1.0.0",
+  "description": "Minimal Node.js app for testing Shipyard deployments",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  }
+}

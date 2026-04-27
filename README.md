@@ -45,12 +45,6 @@ cd brimble-shipyard
 docker compose up -d
 ```
 
-Then run the DB migration (only needed on first run):
-
-```bash
-docker compose exec deployer sh -c 'node deployer/run_migration.js'
-```
-
 Open **http://localhost** — the UI is live.
 
 The deployer API is at **http://localhost:5100**.

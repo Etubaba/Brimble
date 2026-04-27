@@ -1,5 +1,5 @@
 {
-  "name": "brimble-client",
+  "name": "shipyard-ui",
   "private": true,
   "type": "module",
   "imports": {

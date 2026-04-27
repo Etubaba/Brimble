@@ -1,5 +1,5 @@
 {
-  "projectName": "brimble-client",
+  "projectName": "shipyard-ui",
   "mode": "file-router",
   "typescript": true,
   "packageManager": "yarn",

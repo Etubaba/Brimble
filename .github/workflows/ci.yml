@@ -22,13 +22,13 @@ jobs:
         run: yarn install --frozen-lockfile
 
       - name: Build backend
-        run: yarn workspace brimble-backend build
+        run: yarn workspace shipyard-api build
 
       - name: Build client
-        run: yarn workspace brimble-client build
+        run: yarn workspace shipyard-ui build
 
       - name: Run client tests
-        run: yarn workspace brimble-client test || true
+        run: yarn workspace shipyard-ui test || true
 
       - name: Run backend tests
-        run: yarn workspace brimble-backend test || true
+        run: yarn workspace shipyard-api test || true

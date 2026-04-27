@@ -4,15 +4,15 @@ services:
     image: postgres:15
     restart: unless-stopped
     environment:
-      POSTGRES_USER: brimble
-      POSTGRES_PASSWORD: brimble
-      POSTGRES_DB: brimble_dev
+      POSTGRES_USER: shipyard
+      POSTGRES_PASSWORD: shipyard
+      POSTGRES_DB: shipyard_dev
     ports:
       - "5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U brimble -d brimble_dev"]
+      test: ["CMD-SHELL", "pg_isready -U shipyard -d shipyard_dev"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -40,19 +40,19 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-    working_dir: /workspace/brimble-backend
+    working_dir: /workspace/shipyard-api
     command:
       [
         "/bin/sh",
         "-c",
-        'chmod +x /workspace/tools/railpack 2>/dev/null || true && export PATH="/workspace/tools:$PATH" && corepack enable && corepack prepare yarn@3.5.0 --activate && yarn install --frozen-lockfile --silent || yarn install --silent && yarn workspace brimble-backend run deployer:dev',
+        'chmod +x /workspace/tools/railpack 2>/dev/null || true && export PATH="/workspace/tools:$PATH" && corepack enable && corepack prepare yarn@3.5.0 --activate && yarn install --frozen-lockfile --silent || yarn install --silent && yarn workspace shipyard-api run deployer:dev',
       ]
     volumes:
       - ./:/workspace:cached
       - /workspace/node_modules
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
-      DATABASE_URL: "postgres://brimble:brimble@db:5432/brimble_dev"
+      DATABASE_URL: "postgres://shipyard:shipyard@db:5432/shipyard_dev"
       RAILPACK_BIN: "/workspace/tools/railpack"
       CADDY_SNIPPETS_DIR: "/workspace/Caddyfile.d"
       PG_SSL: "false"

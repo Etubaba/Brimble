@@ -1,4 +1,4 @@
-Postgres setup for Brimble monorepo
+Postgres setup for Brimble Shipyard
 
 1. Install Postgres (Homebrew):
 
@@ -16,10 +16,10 @@ brew services start postgresql
    or use the individual env vars below.
 
 ```bash
-createdb brimble
+createdb shipyard_dev
 # optional: create a user and password
-# psql -c "CREATE USER brimble WITH PASSWORD 'password';"
-# psql -c "GRANT ALL PRIVILEGES ON DATABASE brimble TO brimble;"
+# psql -c "CREATE USER shipyard WITH PASSWORD 'password';"
+# psql -c "GRANT ALL PRIVILEGES ON DATABASE shipyard_dev TO shipyard;"
 ```
 
 4. Set environment variables (choose one approach):
@@ -27,7 +27,7 @@ createdb brimble
 Option A - single `DATABASE_URL`:
 
 ```bash
-export DATABASE_URL=postgres://postgres@localhost:5432/brimble
+export DATABASE_URL=postgres://postgres@localhost:5432/shipyard_dev
 ```
 
 Option B - individual vars (useful to change DB name without rewriting URL):
@@ -37,19 +37,19 @@ export DATABASE_HOST=localhost
 export DATABASE_PORT=5432
 export DATABASE_USER=postgres
 export DATABASE_PASSWORD=        # optional
-export DATABASE_NAME=brimble
+export DATABASE_NAME=shipyard_dev
 ```
 
-SSL / Aiven notes:
+SSL / managed DB notes:
 
 - If you connect to a managed DB (Aiven, RDS) the client should use SSL. The deployer will enable SSL automatically when the DB host is not `localhost`, but you can control behavior via these env vars:
 
 ```bash
-# enable SSL explicitly (true/false). If omitted, SSL is enabled for non-local hosts
+# enable SSL explicitly (true/false).
 export PG_SSL=true
-# allow self-signed certs (dev only). Default is 'true' (reject unauthorized). Set to 'false' to accept.
+# allow self-signed certs (dev only). Set to 'false' to accept.
 export PG_SSL_REJECT_UNAUTHORIZED=false
-# if you have a CA pem, set it here (newline-escaped or path-dereferenced). Optional.
+# if you have a CA pem, set it here (newline-escaped). Optional.
 export PG_SSL_CA="-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----"
 ```
 
@@ -59,8 +59,6 @@ Be careful: setting `PG_SSL_REJECT_UNAUTHORIZED=false` disables certificate vali
 
 ```bash
 yarn install
-yarn workspace brimble-backend run deployer:dev
-yarn workspace brimble-client dev
+yarn workspace shipyard-api run deployer:dev
+yarn workspace shipyard-ui dev
 ```
-
-If you prefer not to install Postgres, tell me and I'll convert the project to an in-process JS SQLite (sql.js) instead.

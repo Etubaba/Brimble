@@ -22,10 +22,10 @@ export async function runPipeline(
     await updateDeployment(id, { status: 'building' });
     await appendLog(id, 'building started');
 
-    const imageTag = `brimble/${id}:latest`;
-    const containerName = `brimble_${id}`;
+    const imageTag = `shipyard/${id}:latest`;
+    const containerName = `shipyard_${id}`;
 
-    const workdir = fs.mkdtempSync(path.join(os.tmpdir(), `brimble-${id}-`));
+    const workdir = fs.mkdtempSync(path.join(os.tmpdir(), `shipyard-${id}-`));
     activeMap.set(id, { procs: new Set<ChildProcess>() } as {
       procs: Set<ChildProcess>;
       container?: string;
@@ -309,10 +309,10 @@ async function stopDeployment(id: string, emitter: EventEmitterType) {
   // If not removed, try to discover the container via docker ps filters
   if (!removed) {
     try {
-      // look for containers with name matching brimble_<id>
+      // look for containers with name matching shipyard_<id>
       const byName = await runCmdOutput(
         'sh',
-        ['-c', `docker ps -q -f name=brimble_${id}`],
+        ['-c', `docker ps -q -f name=shipyard_${id}`],
         emitter,
         id,
       ).catch(() => '');

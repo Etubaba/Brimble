@@ -1,20 +1,20 @@
 {
-  "name": "brimble-monorepo",
+  "name": "brimble-shipyard",
   "private": true,
   "packageManager": "yarn@3.5.0",
   "workspaces": [
-    "brimble-backend",
-    "brimble-client"
+    "shipyard-api",
+    "shipyard-ui"
   ],
   "scripts": {
     "bootstrap": "yarn install",
     "dev": "yarn bootstrap &&  turbo run dev --parallel",
     "build": "turbo run build",
     "start": "yarn dev",
-    "start:deployer": "sh -lc 'PATH=\"$PWD/tools:$PATH\" NODE_TLS_REJECT_UNAUTHORIZED=0 set -a && . ./.env && set +a && yarn workspace brimble-backend run deployer:dev'",
+    "start:deployer": "sh -lc 'PATH=\"$PWD/tools:$PATH\" NODE_TLS_REJECT_UNAUTHORIZED=0 set -a && . ./.env && set +a && yarn workspace shipyard-api run deployer:dev'",
     "dev:db": "docker compose up -d",
     "wait:db": "node tools/wait_for_postgres.js",
-    "migrate": "yarn workspace brimble-backend migrate"
+    "migrate": "yarn workspace shipyard-api migrate"
   },
   "devDependencies": {
     "turbo": "^1.10.10"

@@ -1,83 +1,244 @@
 import React from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 export const Route = createFileRoute('/')({ component: Home })
 
-function Home() {
-  return <App />
+const API = 'http://localhost:5100'
+
+const STATUS_COLORS: Record<string, string> = {
+  pending: 'status-pending',
+  building: 'status-building',
+  deploying: 'status-deploying',
+  running: 'status-running',
+  failed: 'status-failed',
+  stopped: 'status-stopped',
 }
 
-function App() {
+function StatusBadge({ status }: { status: string }) {
   return (
-    <div className="p-6 app-root">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold">Brimble</h1>
-        <ThemeToggle />
+    <span className={`status-badge ${STATUS_COLORS[status] ?? 'status-pending'}`}>
+      {status}
+    </span>
+  )
+}
+
+function Sidebar() {
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-logo">
+        <span className="sidebar-logo-icon">⬡</span>
+        <span className="sidebar-logo-text">Shipyard</span>
       </div>
-      <div className=" px-10 md:px-20">
-        <div className="w-2/5 mb-8">
-          <div className="card">
-            <h2 className="text-lg font-semibold mb-3">Create Deployment</h2>
-            <CreateForm />
-          </div>
-        </div>
-        <div className="md:col-span-2 card">
-          <ProjectsList />
-        </div>
-      </div>
+      <nav className="sidebar-nav">
+        <Link to="/" className="sidebar-link sidebar-link-active">
+          Deployments
+        </Link>
+      </nav>
+    </aside>
+  )
+}
+
+function Home() {
+  return (
+    <div className="layout">
+      <Sidebar />
+      <main className="main-content">
+        <Dashboard />
+      </main>
     </div>
   )
 }
 
-function ThemeToggle() {
-  const [theme, setTheme] = React.useState<string>(() =>
-    typeof window !== 'undefined'
-      ? window.localStorage.getItem('theme') || 'light'
-      : 'light',
-  )
-  React.useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    window.localStorage.setItem('theme', theme)
-  }, [theme])
+function Dashboard() {
+  const [showForm, setShowForm] = React.useState(false)
+  const qc = useQueryClient()
+
   return (
     <div>
-      <button
-        onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-        className="px-3 py-1 border rounded"
-      >
-        {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
-      </button>
+      <div className="page-header">
+        <h1 className="page-title">Deployments</h1>
+        <button className="btn-primary" onClick={() => setShowForm((v) => !v)}>
+          {showForm ? 'Cancel' : '+ New Deployment'}
+        </button>
+      </div>
+
+      {showForm && (
+        <div className="deploy-form-wrap">
+          <CreateForm
+            onSuccess={() => {
+              setShowForm(false)
+              qc.invalidateQueries({ queryKey: ['deployments'] })
+            }}
+          />
+        </div>
+      )}
+
+      <DeploymentTable />
     </div>
   )
 }
 
-function CreateForm() {
+function CreateForm({ onSuccess }: { onSuccess: () => void }) {
   const [gitUrl, setGitUrl] = React.useState('')
   const [file, setFile] = React.useState<File | null>(null)
   const [submitting, setSubmitting] = React.useState(false)
+  const [error, setError] = React.useState('')
 
-  async function submit(e: any) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
+    if (!gitUrl && !file) {
+      setError('Provide a Git URL or upload a project zip.')
+      return
+    }
+    setError('')
     setSubmitting(true)
     try {
       const fd = new FormData()
       if (gitUrl) fd.append('gitUrl', gitUrl)
       if (file) fd.append('project', file)
-      const res = await fetch('http://localhost:5100/api/deployments', {
+      const res = await fetch(`${API}/api/deployments`, {
         method: 'POST',
         body: fd,
       })
       if (res.ok) {
         setGitUrl('')
         setFile(null)
+        onSuccess()
       } else {
-        // optionally handle error
-        console.error('create deployment failed', res.status)
+        setError(`Server returned ${res.status}`)
       }
     } catch (err) {
-      console.error('create deployment error', err)
+      setError(String(err))
     } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="create-form">
+      <div className="form-row">
+        <label className="form-label">Git Repository URL</label>
+        <input
+          value={gitUrl}
+          onChange={(e) => setGitUrl(e.target.value)}
+          className="form-input"
+          placeholder="https://github.com/owner/repo.git"
+        />
+      </div>
+      <div className="form-row">
+        <label className="form-label">Or upload project (.zip)</label>
+        <input
+          type="file"
+          accept=".zip"
+          className="form-file"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        />
+      </div>
+      {error && <div className="form-error">{error}</div>}
+      <div className="form-actions">
+        <button className="btn-primary" disabled={submitting}>
+          {submitting ? 'Deploying…' : 'Deploy'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function timeAgo(ts: number) {
+  const diff = Date.now() - ts
+  if (diff < 60_000) return `${Math.floor(diff / 1000)}s ago`
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`
+  return new Date(ts).toLocaleDateString()
+}
+
+function repoName(gitUrl?: string) {
+  if (!gitUrl) return 'uploaded'
+  try {
+    const parts = gitUrl.replace(/\.git$/, '').split('/')
+    return parts[parts.length - 1] || gitUrl
+  } catch {
+    return gitUrl
+  }
+}
+
+function DeploymentTable() {
+  const { data: list = [], isLoading } = useQuery({
+    queryKey: ['deployments'],
+    queryFn: async () => {
+      const res = await fetch(`${API}/api/deployments?limit=50`)
+      if (!res.ok) throw new Error(`${res.status}`)
+      const data = await res.json()
+      return Array.isArray(data) ? data : (data?.rows ?? [])
+    },
+    refetchInterval: 8000,
+  })
+
+  if (isLoading) return <div className="empty-state">Loading…</div>
+  if (!list.length)
+    return (
+      <div className="empty-state">
+        No deployments yet. Create your first one above.
+      </div>
+    )
+
+  return (
+    <div className="table-wrap">
+      <table className="deploy-table">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Image</th>
+            <th>Live URL</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((d: any) => (
+            <tr key={d.id}>
+              <td className="cell-name">{repoName(d.git_url)}</td>
+              <td>
+                <StatusBadge status={d.status} />
+              </td>
+              <td className="cell-mono">
+                {d.image_tag ? d.image_tag.split('/').pop() : '—'}
+              </td>
+              <td>
+                {d.url ? (
+                  <a
+                    href={d.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link"
+                  >
+                    {d.url}
+                  </a>
+                ) : (
+                  '—'
+                )}
+              </td>
+              <td className="cell-muted">
+                {d.created_at ? timeAgo(Number(d.created_at)) : '—'}
+              </td>
+              <td>
+                <Link
+                  to="/deployments/$id"
+                  params={{ id: d.id }}
+                  className="view-btn"
+                >
+                  View →
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
       setSubmitting(false)
     }
   }

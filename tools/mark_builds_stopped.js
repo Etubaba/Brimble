@@ -7,7 +7,7 @@ const { Client } = require("pg");
       const password = process.env.DATABASE_PASSWORD || "";
       const host = process.env.DATABASE_HOST || "localhost";
       const port = process.env.DATABASE_PORT || "5432";
-      const db = process.env.DATABASE_NAME || "brimble";
+      const db = process.env.DATABASE_NAME || "shipyard";
       const auth = password
         ? `${encodeURIComponent(user)}:${encodeURIComponent(password)}@`
         : `${encodeURIComponent(user)}@`;

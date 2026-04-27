@@ -6,4 +6,4 @@ export NODE_TLS_REJECT_UNAUTHORIZED=0
 set -a
 . ./.env
 set +a
-exec yarn workspace brimble-backend run deployer:dev
+exec yarn workspace shipyard-api run deployer:dev

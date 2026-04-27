@@ -4,6 +4,24 @@ A self-contained deployment pipeline that takes a Git repository or uploaded pro
 
 ---
 
+## Brimble deploy
+
+**Live URL:** https://brimble-shipyard.brimble.app/
+
+The deploy currently fails. This project is a Docker-centric stack (it requires Docker socket access, spawns containers at runtime, and runs Caddy as a sidecar) — it's fundamentally a self-hosted infra tool rather than a typical web app. Brimble's platform targets standard web apps and APIs, so there's an inherent mismatch: there's no way to mount `/var/run/docker.sock`, run privileged containers, or bring up a multi-service Compose stack with shared volumes on a managed PaaS.
+
+**Feedback on the experience:**
+
+- **Onboarding is smooth** — connecting a GitHub repo and triggering a deploy took under two minutes.
+- **Build logs are visible in the UI**, which is exactly the kind of feature this project also implements. Seeing it done well in production was a useful reference.
+- **The failure mode was opaque** — the deploy failed without a clear error explaining _why_ (missing Docker socket, unsupported Compose file, etc.). A message like "multi-container Compose stacks are not supported" would save a lot of time.
+- **No Compose support** — Brimble appears to target single-service deployments. Supporting `docker-compose.yml` with multiple services (even partially) would unlock a much wider class of projects.
+- **Environment variable UX is good** — the dashboard for setting env vars is clean and straightforward.
+
+Overall the platform is well-polished for its target use case (frontend + simple backend). The gap is infrastructure-level workloads that need runtime Docker access or multi-service orchestration.
+
+---
+
 ## Architecture
 
 ```
